@@ -8,17 +8,17 @@ program nonlinear_shooting
  
  h=1d0/n;t=0.8d0
  
- do it=1,25
+ do it=1,25 !Njutn-Rafson, resavanje ravenka res=0
   y=0d0;v=t;z=0d0;w=1d0
-  do i=1,n
+  do i=1,n !Integracija so zadaden poceten naklon t
    call rk4(y,v,z,w,h)
   end do
   
   res=y-1d0
   print '(i3,3es18.8)',it,t,res,z
   
-  if(abs(res)<1d-10)exit
-  if(abs(z)<1d-14)stop 'Sensitivity too small'
+  if(abs(res)<1d-10)exit ! Dali e ispolnet desniot granicen uslov 
+  if(abs(z)<1d-14)stop 'Sensitivity too small' !Sprecuva delenje so nula
   t=t-res/z
  end do
  print *, 'final initial slope=',t
@@ -26,13 +26,14 @@ program nonlinear_shooting
 
 contains
  subroutine rhs(s,d)
- real(8),intent(in)::s(4)
- real(8),intent(out)::d(4)
- d(1)=v
- d(2)=y**2
- d(3)=w
- d(4)=2d0*y*z
- end subroutine
+    real(8),intent(in)::s(4)
+    real(8),intent(out)::d(4)
+
+    d(1)=s(2)
+    d(2)=s(1)**2
+    d(3)=s(4)
+    d(4)=2d0*s(1)*s(3)
+end subroutine
 
  subroutine rk4(a,b,c,d,h)
  real(8),intent(inout)::a,b,c,d
