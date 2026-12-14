@@ -1,25 +1,28 @@
 ! 7.1 Linear shooting: y''=y, y(0)=0, y(1)=1
+! Analiticko resenie: y(x) = sinh(x)/sinh(1); y'(0) = 0.850918
 program linear_shooting
  implicit none
  integer,parameter:: n=200
  integer::i
- real(8)::h,x,u,v,w,z,c
+ real(8)::h,x,u,v,w,z,c, alpha
+ 
+ alpha = 0d0
  
  h=1d0/n
- u=0d0;v=0d0 ! particular: u(0)=0,u'(0)=0
- w=0d0;z=1d0 ! homogeneous: w(0)=0,w'(0)=1
+ u=alpha;v=0d0 ! particular: u(0)=0,u'(0)=0 (pomosni resenija)
+ w=0d0;z=1d0 ! homogeneous: w(0)=0,w'(0)=1 
  
  ! RK4 for y'=v, v'=y
  do i=1,n
-  call step(u,v,h)
+  call step(u,v,h) !Po sekoe povikuvanje na step, gi dobivame novite y i y'
   call step(w,z,h)
  end do
- c=(1d0-u)/w
+ c=(1d0-u)/w ! metod na gagjanje
  print *, 'y(1)=',u+c*w,' exact coefficient 1/sinh(1)=',1d0/sinh(1d0)
  print *, 'initial slope=',v*0d0+c
 
 contains
- subroutine step(y,dy,dt)
+ subroutine step(y,dy,dt) !RK4 za sistem od dve ravenki
  real(8),intent(inout)::y,dy
  real(8),intent(in)::dt
  real(8)::a1,b1,a2,b2,a3,b3,a4,b4
